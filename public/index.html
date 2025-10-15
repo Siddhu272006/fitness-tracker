@@ -1,0 +1,128 @@
+<!doctype html>
+<html ng-app="fitnessApp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fitness & Diet Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+  <script src="services.js"></script>
+  <script src="controllers.js"></script>
+</head>
+<body ng-controller="MainCtrl as vm">
+  <header class="topbar">
+    <h1>Fitness & Diet Tracker</h1>
+    <div class="auth">
+      <span ng-if="!vm.isLogged()"> <button ng-click="vm.showLogin=true">Login / Register</button> </span>
+      <span ng-if="vm.isLogged()"> Welcome, {{vm.currentUser.name}} <button ng-click="vm.logout()">Logout</button> </span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" ng-show="vm.showLogin">
+      <h2>Register</h2>
+      <form ng-submit="vm.register()">
+        <input ng-model="vm.auth.name" placeholder="Name" required>
+        <input ng-model="vm.auth.email" placeholder="Email" required>
+        <input type="password" ng-model="vm.auth.password" placeholder="Password" required>
+        <button type="submit">Register & Login</button>
+        <div class="or">OR</div>
+      </form>
+      <h2>Login</h2>
+      <form ng-submit="vm.login()">
+        <input ng-model="vm.auth.email" placeholder="Email" required>
+        <input type="password" ng-model="vm.auth.password" placeholder="Password" required>
+        <button type="submit">Login</button>
+        <button type="button" ng-click="vm.showLogin=false">Close</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Create / Select User (also used for quick local testing)</h2>
+      <form ng-submit="vm.createUser()">
+        <input ng-model="vm.newUser.name" placeholder="Name" required>
+        <input type="number" ng-model="vm.newUser.age" placeholder="Age">
+        <select ng-model="vm.newUser.gender">
+          <option value="">Gender</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+        <input type="number" ng-model="vm.newUser.heightCm" placeholder="Height (cm)">
+        <input type="number" ng-model="vm.newUser.weightKg" placeholder="Weight (kg)">
+        <button type="submit">Create & Select</button>
+      </form>
+
+      <div class="user-list">
+        <h3>Users</h3>
+        <div ng-repeat="u in vm.users">
+          <button ng-click="vm.selectUser(u)" ng-class="{'selected': vm.selectedUser && vm.selectedUser._id===u._id}">
+            {{u.name}} <small>({{u.age || '—'}})</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" ng-if="vm.selectedUser">
+      <h2>Selected: {{vm.selectedUser.name}}</h2>
+      <div class="flex">
+        <div class="card">
+          <h3>Add Exercise</h3>
+          <form ng-submit="vm.addExercise()">
+            <input ng-model="vm.exForm.activity" placeholder="Activity (e.g., Running)" required>
+            <input type="number" ng-model="vm.exForm.durationMin" placeholder="Duration (min)">
+            <input type="number" ng-model="vm.exForm.caloriesBurned" placeholder="Calories burned">
+            <input ng-model="vm.exForm.notes" placeholder="Notes">
+            <button type="submit">Add Exercise (requires login)</button>
+          </form>
+          <h4>Exercises</h4>
+          <ul>
+            <li ng-repeat="e in vm.exercises">
+              <strong>{{e.activity}}</strong> — {{e.durationMin||0}} min — {{e.caloriesBurned||0}} kcal
+              <button ng-click="vm.deleteExercise(e._id)">Delete</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Add Meal</h3>
+          <form ng-submit="vm.addMeal()">
+            <select ng-model="vm.mealForm.mealType">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+            <input ng-model="vm.mealForm.itemsText" placeholder="Items (comma separated)">
+            <input type="number" ng-model="vm.mealForm.calories" placeholder="Calories">
+            <input ng-model="vm.mealForm.notes" placeholder="Notes">
+            <button type="submit">Add Meal (requires login)</button>
+          </form>
+
+          <h4>Meals</h4>
+          <ul>
+            <li ng-repeat="m in vm.meals">
+              <strong>{{m.mealType}}</strong> — {{m.items.join(', ')}} — {{m.calories||0}} kcal
+              <button ng-click="vm.deleteMeal(m._id)">Delete</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel small" ng-if="vm.selectedUser">
+      <h3>Quick Stats</h3>
+      <p>Weight: {{vm.selectedUser.weightKg || '—'}} kg</p>
+      <p>Height: {{vm.selectedUser.heightCm || '—'}} cm</p>
+      <p>Total exercises recorded: {{vm.exercises.length}}</p>
+      <p>Total meals recorded: {{vm.meals.length}}</p>
+      <h4>Calories per day (last 14 days)</h4>
+      <canvas id="calChart" width="400" height="150"></canvas>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>Local development • Data stored in your local MongoDB</small>
+  </footer>
+</body>
+</html>
